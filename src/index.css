@@ -26,6 +26,16 @@ body {
   background: #7e965d;
 }
 
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar,
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Fade-in animation helper */
 .animate-fade-in {
   animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -39,5 +49,192 @@ body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-signature-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.signature-strip-paused .animate-signature-marquee,
+.animate-signature-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes introRingDraw {
+  from {
+    stroke-dashoffset: 340;
+    transform: rotate(-90deg) scale(0.92);
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes introPieceAssemble {
+  from {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 0deg)) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes introCrestLock {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.intro-ring {
+  stroke-dasharray: 340;
+  animation: introRingDraw 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-piece {
+  opacity: 0;
+  animation: introPieceAssemble 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.intro-crest {
+  opacity: 0;
+  animation: introCrestLock 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+
+@keyframes pageFlipNext {
+  0% {
+    transform: perspective(2200px) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(2200px) rotateY(-180deg);
+  }
+}
+
+@keyframes pageFlipPrev {
+  0% {
+    transform: perspective(2200px) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(2200px) rotateY(180deg);
+  }
+}
+
+@keyframes pageShadePulse {
+  0% {
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mobilePageTurn {
+  0% {
+    opacity: 0.55;
+    transform: translateX(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-page-next {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: pageFlipNext 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-page-prev {
+  transform-origin: right center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: pageFlipPrev 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-page-shade {
+  animation: pageShadePulse 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-mobile-page {
+  animation: mobilePageTurn 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes prepLoopMotion {
+  0% {
+    transform: scale(1.02) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.1) translate(-1.5%, -1%);
+  }
+  100% {
+    transform: scale(1.02) translate(0%, 0%);
+  }
+}
+
+@keyframes steamFloat {
+  0% {
+    transform: translateY(14px) scale(0.92);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-28px) scale(1.12);
+    opacity: 0;
+  }
+}
+
+.animate-prep-loop {
+  animation: prepLoopMotion 9s ease-in-out infinite;
+}
+
+.animate-steam-1 {
+  animation: steamFloat 3.4s ease-in-out infinite;
+}
+
+.animate-steam-2 {
+  animation: steamFloat 4.2s ease-in-out 1.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-ring,
+  .intro-piece,
+  .intro-crest {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

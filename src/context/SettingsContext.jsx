@@ -1,7 +1,7 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../utils/api';
 
-export const SettingsContext = createContext();
+import { SettingsContext } from './SettingsContext.js';
 
 export const SettingsProvider = ({ children }) => {
   const [settings, setSettings] = useState({
@@ -28,7 +28,9 @@ export const SettingsProvider = ({ children }) => {
       try {
         const res = await api.get('/settings');
         if (res.success && res.settings) {
-          setSettings(res.settings);
+          setSettings((prev) =>
+            JSON.stringify(prev) === JSON.stringify(res.settings) ? prev : res.settings
+          );
         }
       } catch (err) {
         console.warn('Failed to load settings, using defaults:', err);
@@ -37,6 +39,13 @@ export const SettingsProvider = ({ children }) => {
       }
     }
     fetchSettings();
+    const interval = setInterval(fetchSettings, 10000);
+    const onFocus = () => fetchSettings();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 
   return (

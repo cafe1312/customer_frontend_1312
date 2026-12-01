@@ -5,22 +5,7 @@ import Spinner from '../components/Spinner';
 import { CartContext } from '../context/CartContext';
 import { ArrowLeft, Plus, Minus, ShoppingBag } from 'lucide-react';
 
-const SEED_PRODUCTS = [
-  { id: 1, name: 'Espresso Single', price: 2.50, description: 'Rich, bold, and intense single shot of espresso.', available: true, category: { name: 'Coffee' }, image: 'https://images.unsplash.com/photo-1510707577719-fa7c18305222?w=500&auto=format&fit=crop' },
-  { id: 2, name: 'Cafe Latte', price: 3.80, description: 'Double shot of espresso with steamed silky milk.', available: true, category: { name: 'Coffee' }, image: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500&auto=format&fit=crop' },
-  { id: 3, name: 'Cappuccino', price: 3.80, description: 'Classic espresso with equal parts steamed milk and deep foam.', available: true, category: { name: 'Coffee' }, image: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=500&auto=format&fit=crop' },
-  { id: 4, name: 'Matcha Green Tea Latte', price: 4.20, description: 'Premium stone-ground green tea whisked with steamed milk.', available: true, category: { name: 'Tea' }, image: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500&auto=format&fit=crop' },
-  { id: 5, name: 'Earl Grey Special', price: 3.00, description: 'Classic black tea infused with premium bergamot oil.', available: true, category: { name: 'Tea' }, image: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=500&auto=format&fit=crop' },
-  { id: 6, name: 'Iced Caramel Macchiato', price: 4.50, description: 'Chilled milk, vanilla syrup, marked with espresso and caramel drizzle.', available: true, category: { name: 'Cold Coffee' }, image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=500&auto=format&fit=crop' },
-  { id: 7, name: 'Cold Brew Classic', price: 4.00, description: '12-hour slow steeped premium coffee served over ice.', available: true, category: { name: 'Cold Coffee' }, image: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?w=500&auto=format&fit=crop' },
-  { id: 8, name: 'Gourmet Club Sandwich', price: 6.90, description: 'Smoked chicken, avocado, lettuce, tomato, and garlic aioli.', available: true, category: { name: 'Sandwich' }, image: 'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=500&auto=format&fit=crop' },
-  { id: 9, name: '1312 Signature Burger', price: 8.90, description: 'Premium Angus beef patty, cheddar, secret sauce, caramelized onions.', available: true, category: { name: 'Burger' }, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&auto=format&fit=crop' },
-  { id: 10, name: 'Margherita Premium Pizza', price: 10.50, description: 'Fresh mozzarella, san marzano tomato base, extra virgin olive oil, basil.', available: true, category: { name: 'Pizza' }, image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&auto=format&fit=crop' },
-  { id: 11, name: 'Tiramisu Classic', price: 5.50, description: 'Ladyfingers soaked in coffee and rum, layered with whipped mascarpone.', available: true, category: { name: 'Dessert' }, image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500&auto=format&fit=crop' },
-  { id: 12, name: 'Fudge Chocolate Cake Slice', price: 5.00, description: 'Decadent multi-layered rich chocolate fudge cake.', available: true, category: { name: 'Cake' }, image: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop' },
-  { id: 13, name: 'Fresh Orange Press', price: 4.50, description: '100% pure fresh cold-pressed Valencia oranges.', available: true, category: { name: 'Juice' }, image: 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=500&auto=format&fit=crop' },
-  { id: 14, name: 'Vibe Morning Combo', price: 14.50, description: 'Double Latte, Gourmet Club Sandwich, and Tiramisu dessert.', available: true, category: { name: 'Combo' }, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop' }
-];
+import { FALLBACK_PRODUCTS as SEED_PRODUCTS } from '../data/fallbackMenu';
 
 export default function ProductDetails() {
   const { id } = useParams();

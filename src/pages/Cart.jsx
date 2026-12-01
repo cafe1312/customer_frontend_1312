@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { SettingsContext } from '../context/SettingsContext';
@@ -17,7 +17,6 @@ export default function Cart() {
     removeCoupon,
     subTotal,
     discountAmount,
-    cartTotal,
   } = useContext(CartContext);
 
   const { settings } = useContext(SettingsContext);
@@ -52,7 +51,9 @@ export default function Cart() {
     return R * c;
   };
 
-  const handleGetLocation = () => {
+  const locationRequested = useRef(false);
+  const handleGetLocation = useCallback(() => {
+    locationRequested.current = true;
     setLocLoading(true);
     setLocError('');
 
@@ -88,7 +89,7 @@ export default function Cart() {
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
-  };
+  }, []);
 
   // Initialize and update Leaflet map for customer delivery location
   useEffect(() => {
@@ -183,6 +184,8 @@ export default function Cart() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    localStorage.removeItem('mock_supabase_user');
+
     if (!supabase) {
       setAuthLoading(false);
       return;
@@ -193,6 +196,9 @@ export default function Cart() {
         setUser(session.user);
         setName(session.user.user_metadata?.full_name || session.user.user_metadata?.name || '');
       }
+      setAuthLoading(false);
+    }).catch(() => {
+      setError('Could not restore your sign-in. Please sign in with Google.');
       setAuthLoading(false);
     });
 
@@ -212,10 +218,10 @@ export default function Cart() {
 
   // Auto-request location access when Delivery Method is set to DELIVERY
   useEffect(() => {
-    if (deliveryMethod === 'DELIVERY' && !coords && !locLoading) {
+    if (deliveryMethod === 'DELIVERY' && !coords && !locLoading && !locationRequested.current) {
       handleGetLocation();
     }
-  }, [deliveryMethod]);
+  }, [deliveryMethod, coords, locLoading, handleGetLocation]);
 
   // Fetch road distance via OSRM, fallback to Haversine
   useEffect(() => {
@@ -313,7 +319,6 @@ export default function Cart() {
 
   const handleSignOut = async () => {
     if (!supabase) {
-      localStorage.removeItem('mock_supabase_user');
       setUser(null);
       setName('');
       return;
@@ -344,6 +349,10 @@ export default function Cart() {
     e.preventDefault();
     setError('');
 
+    if (!user) {
+      setError('Please sign in with Google to place an order.');
+      return;
+    }
     if (cartItems.length === 0) {
       setError('Your cart is empty');
       return;
@@ -352,7 +361,7 @@ export default function Cart() {
       setError('Please enter your name');
       return;
     }
-    if (!phone.trim() || phone.length !== 10) {
+    if (!/^\d{10}$/.test(phone.trim())) {
       setError('Phone number must be exactly 10 digits');
       return;
     }
@@ -374,13 +383,7 @@ export default function Cart() {
     setPlacingOrder(true);
 
     try {
-      // 1. Create or verify Customer first
-      const custRes = await api.post('/customers', { name, phone, address: deliveryMethod === 'DELIVERY' ? address : undefined });
-      if (!custRes.success) {
-        throw new Error(custRes.message || 'Failed to register customer');
-      }
-
-      // 2. Prepare Order Payload
+      // Customer contact and order are created together by the backend.
       const orderPayload = {
         name,
         phone,
@@ -402,6 +405,9 @@ export default function Cart() {
       if (orderRes.success) {
         clearCart();
         localStorage.setItem('active_order_id', orderRes.order.id);
+        if (orderRes.trackingToken) {
+          localStorage.setItem(`order_token_${orderRes.order.id}`, orderRes.trackingToken);
+        }
         
         // Save to order history list in localStorage
         try {
@@ -529,6 +535,7 @@ export default function Cart() {
                 <button
                   type="button"
                   onClick={handleGoogleSignIn}
+                  disabled={authLoading || !supabase}
                   className="flex items-center gap-3 px-5 py-2.5 bg-white border border-primary/20 rounded-2xl text-xs font-bold text-cafeDark hover:bg-[#F8F9F6] transition-all shadow-sm"
                 >
                   <svg className="h-4.5 w-4.5" viewBox="0 0 24 24">
@@ -549,7 +556,7 @@ export default function Cart() {
                       d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                     />
                   </svg>
-                  Sign In with Google
+                  {authLoading ? 'Checking sign-in...' : 'Sign In with Google'}
                 </button>
                 {!supabase && (
                   <span className="text-[10px] text-red-500 font-bold uppercase tracking-wider bg-red-50 border border-red-200 px-3 py-1 rounded-xl">
@@ -619,7 +626,8 @@ export default function Cart() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Alice Smith"
+                      autoComplete="off"
+                      placeholder="Enter your full name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       className="w-full h-12 px-4 rounded-xl border border-primary/15 bg-[#F8F9F6] focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-sm text-cafeDark"
@@ -633,8 +641,9 @@ export default function Cart() {
                     <input
                       type="tel"
                       required
+                      autoComplete="off"
                       maxLength={10}
-                      placeholder="e.g. 9876543210 (10 digits)"
+                      placeholder="Enter 10-digit mobile number"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                       className="w-full h-12 px-4 rounded-xl border border-primary/15 bg-[#F8F9F6] focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all text-sm text-cafeDark"
@@ -716,6 +725,7 @@ export default function Cart() {
                       </label>
                       <textarea
                         required
+                        autoComplete="off"
                         rows="3"
                         placeholder="Enter your complete home or office address..."
                         value={address}
@@ -784,13 +794,14 @@ export default function Cart() {
 
             {/* Coupons Section */}
             {!appliedCoupon ? (
-              <form onSubmit={handleApplyCoupon} className="space-y-2 pt-2 border-t border-primary/5">
+              <form onSubmit={handleApplyCoupon} autoComplete="off" className="space-y-2 pt-2 border-t border-primary/5">
                 <label className="text-xs font-bold text-cafeDark tracking-wide uppercase flex items-center gap-1.5">
                   <Tag className="h-3.5 w-3.5 text-primary" /> Apply Promo Code
                 </label>
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    autoComplete="off"
                     placeholder="e.g. WELCOME10"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
@@ -846,22 +857,21 @@ export default function Cart() {
             </div>
 
             {error && (
-              <div className="p-3.5 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-medium">
+              <div role="alert" className="p-3.5 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-xs font-medium">
                 {error}
               </div>
             )}
 
             {/* Place Order CTA */}
             {!user ? (
-              <div className="flex flex-col gap-2.5 w-full">
-                <button
-                  type="button"
-                  onClick={handleGoogleSignIn}
-                  className="w-full h-12 bg-cafeDark text-background font-bold rounded-2xl hover:bg-primary hover:text-cafeDark transition-all flex items-center justify-center shadow-lg"
-                >
-                  Sign In with Google
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={authLoading || !supabase}
+                className="w-full h-12 bg-cafeDark text-background font-bold rounded-2xl hover:bg-primary hover:text-cafeDark transition-all flex items-center justify-center shadow-lg disabled:opacity-50"
+              >
+                {authLoading ? 'Checking sign-in...' : 'Sign In with Google to Checkout'}
+              </button>
             ) : (
               <button
                 onClick={handlePlaceOrder}

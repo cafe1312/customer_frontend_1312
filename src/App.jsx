@@ -1,9 +1,11 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { CartProvider } from './context/CartContext';
-import { SettingsProvider } from './context/SettingsContext';
+import { CartProvider } from './context/CartContext.jsx';
+import { SettingsProvider } from './context/SettingsContext.jsx';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import IntroSplash from './components/IntroSplash';
+import InstallAppPrompt from './components/InstallAppPrompt';
 import Home from './pages/Home';
 import Menu from './pages/Menu';
 import ProductDetails from './pages/ProductDetails';
@@ -19,6 +21,7 @@ export default function App() {
     <SettingsProvider>
       <CartProvider>
         <Router>
+          <IntroSplash />
           <div className="flex flex-col min-h-screen bg-[#F8F9F6] text-cafeDark selection:bg-primary/30">
             <Navbar />
             <main className="flex-grow">
@@ -35,6 +38,7 @@ export default function App() {
               </Routes>
             </main>
             <Footer />
+            <InstallAppPrompt />
           </div>
         </Router>
       </CartProvider>

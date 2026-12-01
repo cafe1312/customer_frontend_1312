@@ -1,7 +1,7 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../utils/api';
 
-export const CartContext = createContext();
+import { CartContext } from './CartContext.js';
 
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(() => {
@@ -88,7 +88,7 @@ export const CartProvider = ({ children }) => {
       } else {
         return { success: false, message: res.message || 'Invalid coupon' };
       }
-    } catch (err) {
+    } catch {
       return { success: false, message: 'Failed to validate coupon code' };
     }
   };

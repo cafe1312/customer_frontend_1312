@@ -25,7 +25,7 @@ export default function Tracking() {
     if (!id) return;
     setLoadingOrder(true);
     try {
-      const res = await api.get(`/orders/${id}`);
+      const res = await api.get(`/orders/${id}`, { 'x-tracking-token': localStorage.getItem(`order_token_${id}`) || '' });
       if (res.success && res.order) {
         setCurrentOrder(res.order);
         
@@ -37,7 +37,7 @@ export default function Tracking() {
         setError('Order not found');
         localStorage.removeItem('active_order_id');
       }
-    } catch (err) {
+    } catch {
       setError('Could not retrieve order status');
     } finally {
       setLoadingOrder(false);
@@ -57,11 +57,11 @@ export default function Tracking() {
       // Fetch all orders in parallel
       const fetchPromises = historyIds.map(async (id) => {
         try {
-          const res = await api.get(`/orders/${id}`);
+          const res = await api.get(`/orders/${id}`, { 'x-tracking-token': localStorage.getItem(`order_token_${id}`) || '' });
           if (res.success && res.order) {
             return res.order;
           }
-        } catch (e) {
+        } catch {
           // Skip deleted/404 orders
         }
         return null;
@@ -93,14 +93,15 @@ export default function Tracking() {
   const handleCancelOrder = async () => {
     if (!currentOrder) return;
     try {
-      const res = await api.post(`/orders/${currentOrder.id}/cancel`);
+      const trackingToken = localStorage.getItem(`order_token_${currentOrder.id}`);
+      const res = await api.post(`/orders/${currentOrder.id}/cancel`, { trackingToken });
       if (res.success) {
         // Refresh order status
         fetchOrderDetails(currentOrder.id);
       } else {
         alert(res.message || "Failed to cancel order.");
       }
-    } catch (err) {
+    } catch {
       alert("Error cancelling order.");
     }
   };
